@@ -10,7 +10,7 @@ from e2e.form_support import assert_autofill_opt_out
 from e2e.layout import visible_bounds
 from e2e.navigation import assert_page_loaded
 from e2e.provider_support import api_key_input, open_provider
-from free_claude_code.core.version import package_version
+from free_claude_code.core.version import UNKNOWN_VERSION, package_version
 
 
 class _Measurements(TypedDict):
@@ -212,8 +212,9 @@ def test_admin_loads_current_release_assets_before_rendering_dynamic_content(
     assert_page_loaded(page.goto(f"{admin_base_url}/admin"))
 
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_visible()
+    version = package_version()
     expect(page.locator(".brand p")).to_have_text(
-        f"Server Control · v{package_version()}"
+        "Running from source" if version == UNKNOWN_VERSION else f"Version {version}"
     )
     logo_link = page.get_by_role("link", name="Open Free Claude Code on GitHub")
     expect(logo_link).to_be_visible()
@@ -222,7 +223,7 @@ def test_admin_loads_current_release_assets_before_rendering_dynamic_content(
     )
     expect(logo_link).to_have_attribute("target", "_blank")
 
-    versioned_root = f"/admin/assets/{package_version()}"
+    versioned_root = f"/admin/assets/{version}"
     assert f"{versioned_root}/app-icon.svg" in requested_paths
     assert f"{versioned_root}/admin.css" in requested_paths
     assert f"{versioned_root}/code_sessions.css" in requested_paths

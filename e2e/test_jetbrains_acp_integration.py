@@ -58,7 +58,7 @@ def test_connect_retry_disconnect_and_modal_dismissal(
     )
     assert_page_loaded(page.reload())
     expect(opener).to_have_text("Disconnect")
-    expect(opener).to_have_css("color", "rgb(239, 68, 68)")
+    expect(opener).to_have_css("color", "rgb(179, 38, 30)")
     jb.registry_path().unlink()
     assert page.request.post(
         f"{admin_base_url}/admin/api/integrations/jetbrains-acp/refresh"

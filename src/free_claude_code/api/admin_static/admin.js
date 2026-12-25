@@ -10,6 +10,7 @@ const state = {
   authPollers: new Map(),
   authStatuses: new Map(),
   providerChecks: new Map(),
+  providerTimings: new Map(),
   providerId: null,
   customProvider: null,
   configRefreshRequired: false,
@@ -28,9 +29,18 @@ const MASKED_SECRET = "********";
 const NULL_VALUE = "__FCC_NULL__";
 const VIEW_GROUPS = [
   {
+    id: "overview",
+    label: "Overview",
+    title: "Overview",
+    lead: "Your coding agent asks for a model by name. Each cable shows where that request goes.",
+    sections: [],
+    containerId: "view-overview",
+  },
+  {
     id: "providers",
     label: "Providers",
     title: "Providers",
+    lead: "Add a key or sign in, then use the provider's models in any route.",
     sections: ["runtime"],
     containerId: "providersSections",
   },
@@ -38,6 +48,7 @@ const VIEW_GROUPS = [
     id: "model_config",
     label: "Model Config",
     title: "Model Config",
+    lead: "Choose the model and effort for each name your coding agent asks for.",
     sections: ["models", "web_tools"],
     containerId: "modelConfigSections",
   },
@@ -45,6 +56,7 @@ const VIEW_GROUPS = [
     id: "messaging",
     label: "Messaging",
     title: "Messaging",
+    lead: "Run sessions from Telegram or Discord, with optional voice notes.",
     sections: ["messaging", "voice"],
     containerId: "messagingSections",
   },
@@ -52,6 +64,7 @@ const VIEW_GROUPS = [
     id: "integrations",
     label: "Integrations",
     title: "Integrations",
+    lead: "Connect editors and desktop apps to this server.",
     sections: [],
     containerId: "view-integrations",
   },
@@ -66,6 +79,17 @@ const VIEW_GROUPS = [
 
 function viewFromLocation() {
   return window.location.pathname.split("/")[2] || "providers";
+}
+
+/* Tell the views built on this state (Overview, catalogue, presets) to redraw once per frame. */
+let changePending = false;
+function notifyChange() {
+  if (changePending) return;
+  changePending = true;
+  queueMicrotask(() => {
+    changePending = false;
+    if (state.config) document.dispatchEvent(new CustomEvent("fcc:change"));
+  });
 }
 
 const byId = (id) => document.getElementById(id);
@@ -147,6 +171,7 @@ function renderStartup() {
   renderCodexIntegration();
   renderClaudeDesktopIntegration();
   renderDshDesktopIntegration();
+  notifyChange();
 }
 
 async function refreshStartup() {
@@ -225,6 +250,7 @@ async function load({ providersOnly = false } = {}) {
   state.fields = new Map(config.fields.map((field) => [field.key, field]));
   if (!providersOnly) renderNav();
   state.providerChecks.clear();
+  state.providerTimings.clear();
   renderProviders(config.provider_status);
   if (!providersOnly) renderSections(config.sections, config.fields);
   document.querySelectorAll(".model-list-editor").forEach((element) => element.modelListEditor.refreshKeyOptions());
@@ -243,15 +269,12 @@ async function load({ providersOnly = false } = {}) {
 function renderNav() {
   const nav = byId("sectionNav");
   nav.innerHTML = "";
-  VIEW_GROUPS.forEach((view, index) => {
+  VIEW_GROUPS.forEach((view) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `nav-link${index === 0 ? " active" : ""}`;
+    button.className = "nav-link";
     button.dataset.view = view.id;
-    button.textContent = view.label;
-    if (index === 0) {
-      button.setAttribute("aria-current", "page");
-    }
+    button.append(window.FccUi.icon(view.id), window.FccUi.el("span", "", view.label));
     button.addEventListener("click", () => {
       navigateToView(view.id);
     });
@@ -262,9 +285,11 @@ function renderNav() {
 
 function setActiveView(viewId, { scroll = false } = {}) {
   const activeView =
-    VIEW_GROUPS.find((view) => view.id === viewId) || VIEW_GROUPS[0];
+    VIEW_GROUPS.find((view) => view.id === viewId) || VIEW_GROUPS.find((view) => view.id === "providers");
   state.activeView = activeView.id;
   byId("pageTitle").textContent = activeView.title;
+  byId("pageLead").textContent = activeView.lead || "";
+  document.title = `${activeView.title} | Free Claude Code Admin`;
   renderStartup();
   if (activeView.id === "code") void window.CodeSessions.refresh();
   void refreshStartup();
@@ -304,6 +329,7 @@ function setActiveView(viewId, { scroll = false } = {}) {
     refreshClaudeDesktopIntegration();
     refreshDshDesktopIntegration();
   }
+  notifyChange();
 }
 
 function navigateToView(viewId) {
@@ -393,13 +419,7 @@ function updateProviderCard(provider) {
   website.href = provider.website_url;
   website.target = "_blank";
   website.rel = "noopener noreferrer";
-  const logo = document.createElement("img");
-  logo.className = "provider-logo";
-  if (provider.logo_filename) logo.src = new URL(`providers/${provider.logo_filename}`, adminAssetBase);
-  logo.alt = "";
-  logo.width = 20;
-  logo.height = 20;
-  website.append(name, logo);
+  website.append(name, window.FccUi.logo(provider.logo_filename));
   title.appendChild(provider.kind === "custom" ? name : website);
   const meta = document.createElement("span");
   meta.className = "provider-meta";
@@ -412,6 +432,10 @@ function updateProviderCard(provider) {
   availability.className = "provider-availability-result";
   availability.dataset.providerAvailabilityResult = provider.provider_id;
   availability.hidden = true;
+  const timing = document.createElement("span");
+  timing.className = "provider-timing";
+  timing.dataset.providerTiming = provider.provider_id;
+  timing.hidden = true;
   const actions = document.createElement("div");
   actions.className = "provider-actions";
   if (oauth) populateConnectedAccountActions(provider, status, actions);
@@ -423,13 +447,11 @@ function updateProviderCard(provider) {
     settings.setAttribute("aria-controls", "providerDialog");
     actions.appendChild(settings);
   }
-  card.replaceChildren(title, meta, result, availability, actions);
+  card.replaceChildren(title, meta, result, availability, timing, actions);
   const next = [...grid.children].find((other) => other !== card &&
     connectedAccountName(provider).localeCompare(providerDisplayName(other.dataset.provider), "en", { sensitivity: "base" }) < 0);
   if (card.parentElement !== grid || card.nextElementSibling !== (next || null)) grid.insertBefore(card, next || null);
-  document.querySelectorAll("[data-provider-subgroup]").forEach((section) => {
-    section.hidden = section.querySelector(".provider-grid").childElementCount === 0;
-  });
+  window.FccProviderTools.applyFilter();
   if (focused) {
     const controls = [...card.querySelectorAll("a[href], button:not(:disabled)")];
     (controls.find((control) => control.textContent === focusedLabel) || actions.querySelector("button:not(:disabled)"))?.focus({ preventScroll: true });
@@ -695,7 +717,7 @@ async function startConnectedAccountLogin(providerId, mode, button) {
     else if (status.connected) await hydrateModelOptions();
   } catch (error) {
     if (popup) popup.close();
-    showMessage(error.message, true);
+    showMessage(error.message, "error");
     buttons.forEach((action) => { action.disabled = false; });
   }
 }
@@ -709,7 +731,7 @@ async function cancelConnectedAccountLogin(providerId) {
     });
     updateConnectedAccountCard(provider, status);
   } catch (error) {
-    showMessage(error.message, true);
+    showMessage(error.message, "error");
     pollConnectedAccount(provider);
   }
 }
@@ -723,7 +745,7 @@ async function disconnectConnectedAccount(providerId) {
     updateConnectedAccountCard(provider, status);
     await hydrateModelOptions();
   } catch (error) {
-    showMessage(error.message, true);
+    showMessage(error.message, "error");
   }
 }
 
@@ -746,7 +768,7 @@ function pollConnectedAccount(provider) {
     } catch (error) {
       if (state.authPollers.get(providerId) !== poller) return;
       state.authPollers.delete(providerId);
-      showMessage(error.message, true);
+      showMessage(error.message, "error");
     }
   };
   poller.timer = window.setTimeout(poll, 1000);
@@ -818,6 +840,11 @@ function renderProviderCheckResult(providerId) {
   const { status = "" } = check || {};
   const card = document.querySelector(`[data-provider="${providerId}"]`);
   if (!card) return;
+  notifyChange();
+  const ms = state.providerTimings.get(providerId);
+  const timing = card.querySelector(".provider-timing");
+  timing.textContent = ms === undefined ? "" : `${check?.status === "error" ? "Failed after" : "Answered in"} ${ms.toLocaleString("en")} ms`;
+  timing.hidden = ms === undefined;
   const provider = connectedAccountDescriptor(providerId);
   if (provider.kind === "connected_account") {
     const account = state.authStatuses.get(providerId);
@@ -915,6 +942,7 @@ function renderModelRoutes(grid, fields) {
   for (const [name, modelKey, effortKey] of routes) {
     const row = document.createElement("div");
     row.className = "model-route-row";
+    row.dataset.route = name.toLowerCase();
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", `${name} model and effort`);
     row.append(renderField(fieldsByKey.get(modelKey)), renderField(fieldsByKey.get(effortKey)));
@@ -1193,6 +1221,12 @@ class ModelListEditor {
     this.renderRows();
   }
 
+  setValues(values) {
+    this.values = values;
+    this.sync();
+    this.renderRows();
+  }
+
   sync() {
     this.input.value = this.values.length ? JSON.stringify(this.values) : "";
     this.input.dataset.remove = "false";
@@ -1411,7 +1445,21 @@ function updateDirtyState() {
   byId("dirtyState").textContent =
     state.restart ? "Changes saved" : count === 0 ? "No changes" : `${count} unsaved change${count === 1 ? "" : "s"}`;
   byId("applyButton").disabled = state.applying || (!state.restart && count === 0);
+  byId("discardButton").hidden = state.applying || !!state.restart || count === 0;
   byId("saveProvider").disabled = state.applying || !!state.restart || state.configRefreshRequired || !Object.keys(changedValues(byId("providerFields"))).length;
+  notifyChange();
+}
+
+async function discardChanges() {
+  byId("applyButton").focus({ preventScroll: true });
+  try {
+    await load();
+    showMessage("Changes discarded.");
+    // Apply is disabled again, so it cannot keep the focus.
+    if ([document.body, byId("applyButton")].includes(document.activeElement)) byId("pageTitle").focus({ preventScroll: true });
+  } catch (error) {
+    showMessage(`Could not reload settings: ${error.message}`, "error");
+  }
 }
 
 function clearCredentialError(input) {
@@ -1698,20 +1746,20 @@ async function refreshLocalStatus(config) {
   }
 }
 
-async function testProvider(providerId, button) {
+/* Ask the provider for its models. Resolves to null when settings were reloaded meanwhile. */
+async function checkProvider(providerId) {
   const config = state.config;
   state.localStatusRequest?.providerIds.delete(providerId);
-  const original = button.textContent;
-  button.dataset.operationBusy = "true";
-  button.disabled = true;
-  button.textContent = "Checking...";
+  state.providerTimings.delete(providerId);
   updateProviderCheckResult(providerId, "checking", "Checking...");
+  const started = performance.now();
   try {
     const result = await api(`/admin/api/providers/${providerId}/test`, {
       method: "POST",
       body: "{}",
     });
-    if (config !== state.config) return;
+    if (config !== state.config) return null;
+    state.providerTimings.set(providerId, Math.round(performance.now() - started));
     if (result.ok) {
       updateProviderCheckResult(
         providerId,
@@ -1726,13 +1774,26 @@ async function testProvider(providerId, button) {
         `Unavailable: ${result.message || "Provider check failed."}`,
       );
     }
+    return { ok: result.ok, ms: state.providerTimings.get(providerId) };
   } catch {
-    if (config !== state.config) return;
+    if (config !== state.config) return null;
     updateProviderCheckResult(
       providerId,
       "error",
       "Provider check could not be completed.",
     );
+    return { ok: false, ms: null };
+  }
+}
+
+async function testProvider(providerId, button) {
+  const config = state.config;
+  const original = button.textContent;
+  button.dataset.operationBusy = "true";
+  button.disabled = true;
+  button.textContent = "Checking...";
+  try {
+    await checkProvider(providerId);
   } finally {
     delete button.dataset.operationBusy;
     button.disabled = false;
@@ -1804,6 +1865,7 @@ function setModelOptions(models) {
   state.modelComboboxes.forEach((combobox) => {
     if (combobox.isOpen) combobox.render(combobox.query);
   });
+  notifyChange();
 }
 
 function showMessage(message, kind = "") {
@@ -1817,6 +1879,7 @@ function showMessage(message, kind = "") {
 }
 
 byId("applyButton").addEventListener("click", () => apply());
+byId("discardButton").addEventListener("click", () => discardChanges());
 byId("saveProvider").addEventListener("click", () => apply(state.providerId));
 byId("closeProviderDialog").addEventListener("click", () => byId("providerDialog").close());
 byId("cancelProviderDialog").addEventListener("click", () => byId("providerDialog").close());

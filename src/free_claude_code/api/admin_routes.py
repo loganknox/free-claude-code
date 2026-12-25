@@ -31,7 +31,7 @@ from free_claude_code.config.provider_catalog import (
 )
 from free_claude_code.core.json_types import JsonObject, JsonValue
 from free_claude_code.core.text import text_or
-from free_claude_code.core.version import package_version
+from free_claude_code.core.version import UNKNOWN_VERSION, package_version
 
 from .admin_security import require_loopback_admin
 from .dependencies import get_services
@@ -42,11 +42,13 @@ router = APIRouter()
 STATIC_DIR = Path(__file__).resolve().parent / "admin_static"
 PACKAGE_ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
 _ADMIN_ASSET_VERSION_PLACEHOLDER = "__FCC_VERSION__"
+_ADMIN_VERSION_LABEL_PLACEHOLDER = "__FCC_VERSION_LABEL__"
 _ADMIN_ASSET_MEDIA_TYPES = {
     ".js": "text/javascript",
     ".css": "text/css",
     ".svg": "image/svg+xml",
     ".png": "image/png",
+    ".woff2": "font/woff2",
 }
 _ADMIN_ASSET_FILENAMES = frozenset(
     {
@@ -60,6 +62,21 @@ _ADMIN_ASSET_FILENAMES = frozenset(
         "session_ui.js",
         "model_combobox.js",
         "api_key_editor.js",
+        "theme.js",
+        "tokens.css",
+        "overview.css",
+        "tools.css",
+        "ui_kit.js",
+        "routing_form.js",
+        "provider_tools.js",
+        "model_picker.js",
+        "patch_bay.js",
+        "launch_commands.js",
+        "routing_presets.js",
+        "model_catalogue.js",
+        "command_palette.js",
+        "fonts/archivo-latin-wdth-normal.woff2",
+        "fonts/martian-mono-latin-wdth-normal.woff2",
         *(
             f"providers/{provider.logo_filename}"
             for provider in PROVIDER_CATALOG.values()
@@ -99,12 +116,19 @@ def _asset_response(filename: str) -> FileResponse:
 
 def admin_page_response() -> HTMLResponse:
     template = _asset_path("index.html").read_text(encoding="utf-8")
+    version = package_version()
+    label = (
+        "Running from source" if version == UNKNOWN_VERSION else f"Version {version}"
+    )
     return HTMLResponse(
-        template.replace(_ADMIN_ASSET_VERSION_PLACEHOLDER, package_version())
+        template.replace(_ADMIN_VERSION_LABEL_PLACEHOLDER, label).replace(
+            _ADMIN_ASSET_VERSION_PLACEHOLDER, version
+        )
     )
 
 
 @router.get("/admin", include_in_schema=False)
+@router.get("/admin/overview", include_in_schema=False)
 @router.get("/admin/model_config", include_in_schema=False)
 @router.get("/admin/messaging", include_in_schema=False)
 @router.get("/admin/integrations", include_in_schema=False)

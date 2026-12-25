@@ -4,8 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Free Claude Code Admin</title>
-    <link rel="icon" href="data:," />
+    <meta name="description" content="Local settings for the Free Claude Code proxy" />
+    <link rel="icon" type="image/svg+xml" href="/admin/assets/__FCC_VERSION__/app-icon.svg" />
+    <link rel="preload" href="/admin/assets/__FCC_VERSION__/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="/admin/assets/__FCC_VERSION__/theme.js"></script>
+    <link rel="stylesheet" href="/admin/assets/__FCC_VERSION__/tokens.css" />
     <link rel="stylesheet" href="/admin/assets/__FCC_VERSION__/admin.css" />
+    <link rel="stylesheet" href="/admin/assets/__FCC_VERSION__/overview.css" />
+    <link rel="stylesheet" href="/admin/assets/__FCC_VERSION__/tools.css" />
     <link rel="stylesheet" href="/admin/assets/__FCC_VERSION__/code_sessions.css" />
     <link rel="stylesheet" href="/admin/assets/__FCC_VERSION__/session_layout.css" />
   </head>
@@ -24,22 +30,34 @@
           </a>
           <div>
             <h1>Free Claude Code</h1>
-            <p>Server Control · v__FCC_VERSION__</p>
+            <p>__FCC_VERSION_LABEL__</p>
           </div>
         </div>
         <nav id="sectionNav" class="section-nav" aria-label="Admin views"></nav>
+        <div id="railTools" class="rail-tools"></div>
       </aside>
 
       <main class="main">
         <header class="topbar">
           <div class="page-heading">
-            <h2 id="pageTitle">Providers</h2>
+            <h2 id="pageTitle" tabindex="-1">Providers</h2>
             <span id="startupMessage" class="startup-message" role="status" hidden></span>
           </div>
+          <p id="pageLead" class="page-lead"></p>
         </header>
 
         <div id="adminViews" class="admin-views">
+          <section id="view-overview" class="admin-view" data-view="overview" hidden>
+            <div id="setupGuide" class="setup-guide" hidden></div>
+            <section id="patchBay" class="patch-bay" aria-label="Model routes"></section>
+            <div class="overview-columns">
+              <section id="startCoding" class="overview-panel" aria-labelledby="startCodingTitle"></section>
+              <section id="routingPresets" class="overview-panel" aria-labelledby="routingPresetsTitle"></section>
+            </div>
+          </section>
+
           <section id="view-providers" class="admin-view active" data-view="providers">
+            <div id="providerTools" class="provider-tools"></div>
             <div id="providerGroups"></div>
             <div
               id="providersSections"
@@ -49,6 +67,11 @@
           </section>
 
           <section id="view-model_config" class="admin-view" data-view="model_config" hidden>
+            <div id="modelTabs" class="view-tabs" role="tablist" aria-label="Model Config sections">
+              <button id="routingTab" type="button" role="tab" aria-controls="modelConfigSections" aria-selected="true">Routing</button>
+              <button id="catalogueTab" type="button" role="tab" aria-controls="modelCatalogue" aria-selected="false" tabindex="-1">Available models</button>
+            </div>
+            <div id="modelCatalogue" class="model-catalogue" role="tabpanel" aria-labelledby="catalogueTab" hidden></div>
             <div
               id="modelConfigSections"
               class="form-sections"
@@ -247,14 +270,16 @@
         </div>
         <div id="messageArea" class="message-area"></div>
         <div class="action-buttons">
+          <button id="discardButton" class="secondary-button" type="button" hidden>Discard</button>
           <button id="applyButton" class="primary-button" type="button" disabled>Apply</button>
         </div>
       </footer>
     </div>
+    <div id="liveRegion" class="sr-only" role="status" aria-live="polite"></div>
     <dialog id="providerDialog" class="integration-dialog provider-dialog" aria-labelledby="providerDialogTitle">
       <div class="section-heading">
         <h3 id="providerDialogTitle"></h3>
-        <button id="closeProviderDialog" class="ghost-button" type="button" aria-label="Close provider settings">&#x2715;</button>
+        <button id="closeProviderDialog" class="ghost-button" type="button" aria-label="Close provider settings">×</button>
       </div>
       <div id="providerDialogBody">
         <div id="providerDialogActions" class="provider-actions"></div>
@@ -269,10 +294,19 @@
       </div>
     </dialog>
     <script src="/admin/assets/__FCC_VERSION__/form_controls.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/ui_kit.js"></script>
     <script src="/admin/assets/__FCC_VERSION__/model_combobox.js"></script>
     <script src="/admin/assets/__FCC_VERSION__/api_key_editor.js"></script>
     <script src="/admin/assets/__FCC_VERSION__/session_ui.js"></script>
     <script src="/admin/assets/__FCC_VERSION__/code_sessions.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/provider_tools.js"></script>
     <script src="/admin/assets/__FCC_VERSION__/admin.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/routing_form.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/model_picker.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/patch_bay.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/launch_commands.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/routing_presets.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/model_catalogue.js"></script>
+    <script src="/admin/assets/__FCC_VERSION__/command_palette.js"></script>
   </body>
 </html>

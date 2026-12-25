@@ -33,7 +33,7 @@ from free_claude_code.config.provider_catalog import PROVIDER_CATALOG
 from free_claude_code.config.server_urls import local_admin_url
 from free_claude_code.config.settings import Settings
 from free_claude_code.core.json_types import JsonObject
-from free_claude_code.core.version import package_version
+from free_claude_code.core.version import UNKNOWN_VERSION, package_version
 from tests.api.support import (
     create_test_app,
     post_config,
@@ -234,7 +234,14 @@ def _catalog_proxy_env_keys() -> tuple[str, ...]:
 
 
 @pytest.mark.parametrize(
-    "path", ["/admin", "/admin/model_config", "/admin/messaging", "/admin/integrations"]
+    "path",
+    [
+        "/admin",
+        "/admin/overview",
+        "/admin/model_config",
+        "/admin/messaging",
+        "/admin/integrations",
+    ],
 )
 def test_admin_page_is_loopback_only(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, path: str
@@ -259,7 +266,7 @@ def test_admin_page_uses_installed_version(
     response = _local_client(create_test_app()).get("/admin")
 
     assert response.status_code == 200
-    assert "<p>Server Control · v9.8.7</p>" in response.text
+    assert "<p>Version 9.8.7</p>" in response.text
     assert 'href="https://github.com/Alishahryar1/free-claude-code"' in response.text
     assert 'target="_blank"' in response.text
     assert 'rel="noopener noreferrer"' in response.text
@@ -277,6 +284,24 @@ def test_admin_page_uses_installed_version(
     assert 'src="/admin/assets/admin.js"' not in response.text
 
 
+def test_admin_page_names_a_source_run_instead_of_the_version_fallback(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _set_home(monkeypatch, tmp_path)
+    monkeypatch.setattr(
+        "free_claude_code.api.admin_routes.package_version",
+        lambda: UNKNOWN_VERSION,
+    )
+    client = _local_client(create_test_app())
+
+    response = client.get("/admin")
+
+    assert "<p>Running from source</p>" in response.text
+    assert "Version 0+unknown" not in response.text
+    assert 'src="/admin/assets/0+unknown/admin.js"' in response.text
+    assert client.get("/admin/assets/0+unknown/admin.js").status_code == 200
+
+
 @pytest.mark.parametrize(
     ("filename", "media_type"),
     (
@@ -287,6 +312,21 @@ def test_admin_page_uses_installed_version(
         ("code_sessions.js", "text/javascript"),
         ("session_ui.js", "text/javascript"),
         ("model_combobox.js", "text/javascript"),
+        ("tokens.css", "text/css"),
+        ("overview.css", "text/css"),
+        ("tools.css", "text/css"),
+        ("theme.js", "text/javascript"),
+        ("ui_kit.js", "text/javascript"),
+        ("routing_form.js", "text/javascript"),
+        ("provider_tools.js", "text/javascript"),
+        ("model_picker.js", "text/javascript"),
+        ("patch_bay.js", "text/javascript"),
+        ("launch_commands.js", "text/javascript"),
+        ("routing_presets.js", "text/javascript"),
+        ("model_catalogue.js", "text/javascript"),
+        ("command_palette.js", "text/javascript"),
+        ("fonts/archivo-latin-wdth-normal.woff2", "font/woff2"),
+        ("fonts/martian-mono-latin-wdth-normal.woff2", "font/woff2"),
         ("providers/openrouter.svg", "image/svg+xml"),
         ("providers/lightning.png", "image/png"),
     ),

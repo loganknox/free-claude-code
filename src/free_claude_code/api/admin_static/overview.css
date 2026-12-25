@@ -1,0 +1,808 @@
+/* Overview: the patch bay and the two panels under it. */
+
+.setup-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-bottom: 16px;
+  padding: 22px 28px;
+  border-radius: var(--radius-panel);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.setup-guide h3 {
+  font-size: 21px;
+  font-weight: 640;
+  font-stretch: 118%;
+}
+
+.setup-guide p {
+  max-width: 62ch;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.setup-guide .primary-button,
+.setup-guide .primary-button:hover:not(:disabled) {
+  border-color: var(--surface);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.setup-guide .secondary-button,
+.setup-guide .secondary-button:hover:not(:disabled) {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.setup-guide :focus-visible {
+  outline-color: var(--on-ink);
+}
+
+/* ---------- Faceplate ---------- */
+
+.patch-bay {
+  padding: 20px 28px 28px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.bay-caption,
+.bay-field {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) minmax(120px, 1fr) minmax(300px, 420px);
+}
+
+.bay-caption {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.bay-caption > :last-child {
+  grid-column: 3;
+  padding-left: 40px;
+}
+
+.bay-field {
+  position: relative;
+  align-items: center;
+}
+
+.bay-routes,
+.out-models {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bay-routes {
+  grid-column: 1;
+}
+
+.bay-outs {
+  grid-column: 3;
+  display: grid;
+  gap: 14px;
+}
+
+.bay-cables {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ---------- Jacks ---------- */
+
+.jack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--well);
+}
+
+.jack::after {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  content: "";
+}
+
+.jack-small {
+  width: 18px;
+  height: 18px;
+}
+
+.jack-small::after {
+  width: 6px;
+  height: 6px;
+}
+
+.jack-empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.jack-empty::after {
+  content: none;
+}
+
+.jack-empty .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Routes ---------- */
+
+.bay-route {
+  position: relative;
+}
+
+.route-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 0 6px 12px;
+  margin-left: -12px;
+  width: calc(100% + 12px);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.route-button[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.route-label {
+  display: grid;
+  min-width: 0;
+}
+
+.route-name {
+  font-size: 23px;
+  font-weight: 640;
+  font-stretch: 125%;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.route-button:is(:hover, :focus-visible) .route-name {
+  text-decoration: underline;
+  text-decoration-color: var(--cable);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.route-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.route-note:empty {
+  display: none;
+}
+
+.is-changed .route-note {
+  color: var(--warn);
+  font-weight: 550;
+}
+
+.bay-route .jack.can-drag {
+  cursor: grab;
+  touch-action: none;
+}
+
+@media (min-width: 761px) {
+  .route-button:hover .jack {
+    border-color: var(--ink);
+  }
+}
+
+.bay-fallback .route-button {
+  min-height: 42px;
+}
+
+.bay-fallback .route-name {
+  font-size: 15px;
+  font-weight: 550;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+
+.bay-fallback .jack {
+  width: 22px;
+  height: 22px;
+  margin-right: 3px;
+}
+
+.bay-fallback-first {
+  margin-top: 14px;
+}
+
+.bay-add .route-name {
+  color: var(--muted);
+}
+
+/* Ports beside Default. A route without its own model plugs in here. */
+.bay-thru {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 26px);
+  display: flex;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 999px;
+  translate: 0 -50%;
+}
+
+/* Empty ports only matter while a plug is in the air. */
+.bay-field:not(.is-dragging) .jack-spare {
+  visibility: hidden;
+}
+
+/* ---------- Destinations ---------- */
+
+.out-provider {
+  display: grid;
+  gap: 2px;
+}
+
+.out-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  padding-left: 40px;
+  font-size: 15px;
+}
+
+.out-head strong {
+  font-weight: 640;
+}
+
+.out-head .text-button {
+  font-size: 14px;
+}
+
+.bay-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bay-status .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.bay-status.ok {
+  color: var(--ok);
+}
+
+.bay-status.warn {
+  color: var(--warn);
+}
+
+.bay-status.error {
+  color: var(--error);
+}
+
+.out-model {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 36px;
+  border-radius: 999px;
+}
+
+.out-model code {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.out-jacks {
+  display: grid;
+  gap: 4px;
+}
+
+.out-model .bay-status {
+  flex-basis: 100%;
+  padding-left: 40px;
+}
+
+.out-spare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 6px;
+  padding-left: 40px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.out-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}
+
+.out-chip .provider-logo {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Cables ---------- */
+
+.cable,
+.patch-bay :is(.jack, .provider-logo) {
+  transition: opacity 0.18s;
+}
+
+.cable path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.cable-halo {
+  stroke: var(--surface);
+  stroke-width: 13;
+}
+
+.cable-wire {
+  stroke: var(--cable);
+  stroke-width: 7;
+}
+
+.cable-grip {
+  stroke: transparent;
+  stroke-width: 20;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.cable .cable-plug {
+  fill: var(--cable);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.cable-inherit .cable-wire {
+  stroke-width: 5;
+}
+
+.cable-inherit .cable-halo {
+  stroke-width: 10;
+}
+
+.cable-fallback .cable-wire {
+  stroke-width: 3;
+}
+
+.cable-fallback .cable-halo {
+  stroke-width: 8;
+}
+
+/* The other cables step back. Their names stay readable: every route is still a button. */
+@media (min-width: 761px) {
+  .isolating .cable:not(.lit) {
+    opacity: 0.12;
+  }
+
+  .isolating :is(.bay-route:not(.lit) .route-name, .out-provider:not(.lit) strong, .out-model:not(.lit) code, .out-chip) {
+    color: var(--muted);
+  }
+
+  .isolating :is(.bay-route:not(.lit) .jack, .out-model:not(.lit) .jack, .out-provider:not(.lit) .provider-logo, .out-chip .provider-logo) {
+    opacity: 0.4;
+  }
+}
+
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+}
+
+.cable.unplugged {
+  opacity: 0.15;
+}
+
+.is-dragging .cable-grip {
+  pointer-events: none;
+}
+
+.is-dragging .drop-target {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.is-dragging .out-provider.drop-target,
+.is-dragging .out-chip.drop-target {
+  border-radius: var(--radius-control);
+}
+
+/* Beside the board the cable already shows the destination, so the text is for screen readers. */
+@media (min-width: 761px) {
+  .route-target,
+  .route-inherits {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Panels ---------- */
+
+.overview-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  margin-top: 44px;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.panel-lead {
+  max-width: 56ch;
+  margin: 6px 0 18px;
+  color: var(--muted);
+}
+
+.command-list,
+.preset-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.command-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+}
+
+.command-name {
+  font-weight: 550;
+}
+
+.command-list .copy-button {
+  margin-right: -10px;
+}
+
+.preset-files {
+  display: flex;
+  gap: 18px;
+}
+
+.preset-form {
+  display: flex;
+  gap: 8px;
+}
+
+.preset-form .search-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.preset-form button {
+  min-height: 40px;
+}
+
+.preset-status {
+  min-height: 21px;
+  margin: 10px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.preset-status.ok {
+  color: var(--ok);
+}
+
+.preset-status.warn {
+  color: var(--warn);
+}
+
+.preset-status.error {
+  color: var(--error);
+}
+
+.preset-status .text-button {
+  color: var(--ink);
+}
+
+.preset-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  border-top: 1px solid var(--line);
+}
+
+.preset-list li.is-renaming,
+.preset-list li.preset-empty {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.preset-list .preset-empty {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.preset-name {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.preset-name strong {
+  font-weight: 600;
+}
+
+.preset-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.preset-swatches {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.preset-swatches span {
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--cable);
+}
+
+/* ---------- Narrow desktop and tablet: the same board with less slack ---------- */
+
+@media (max-width: 960px) {
+  .overview-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 36px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 960px) {
+  .patch-bay {
+    padding: 18px 20px 24px;
+  }
+
+  .bay-caption,
+  .bay-field {
+    grid-template-columns: 150px minmax(150px, 1fr) minmax(244px, 340px);
+  }
+
+  .route-name {
+    font-size: 19px;
+  }
+
+  .bay-thru {
+    left: calc(100% + 20px);
+  }
+}
+
+/* ---------- Stacked version: each route sits above the model it reaches ---------- */
+
+@media (max-width: 760px) {
+  .patch-bay {
+    padding: 2px 14px;
+  }
+
+  .bay-caption,
+  .bay-outs,
+  .bay-cables,
+  .bay-thru {
+    display: none;
+  }
+
+  .bay-field {
+    display: block;
+  }
+
+  .bay-route + .bay-route {
+    border-top: 1px solid var(--line);
+  }
+
+  .bay-fallback-first {
+    margin-top: 0;
+  }
+
+  .route-button,
+  .bay-fallback .route-button {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 0 14px;
+    min-height: 60px;
+    margin: 0;
+    padding: 14px 0;
+    width: 100%;
+  }
+
+  .route-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    grid-column: 2;
+  }
+
+  .route-button .jack,
+  .bay-fallback .jack {
+    grid-row: 1;
+    grid-column: 1;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    border-color: var(--cable);
+    border-width: 5px;
+  }
+
+  .route-button .jack::after {
+    width: 8px;
+    height: 8px;
+  }
+
+  .route-button .jack-empty {
+    border: 2px dashed var(--line-strong);
+  }
+
+  .bay-fallback .jack:not(.jack-empty) {
+    border-width: 3px;
+  }
+
+  .route-target {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    grid-column: 2;
+    padding-top: 12px;
+    font-size: 14px;
+  }
+
+  .route-target code {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .route-inherits {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .route-provider {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  /* The cable, straight down from the jack to the model's own jack. */
+  .route-target::before {
+    position: absolute;
+    top: -4px;
+    bottom: calc(100% - 26px);
+    left: -31px;
+    width: 6px;
+    border-radius: 0 0 3px 3px;
+    background: var(--cable);
+    content: "";
+  }
+
+  .route-target::after {
+    position: absolute;
+    top: 16px;
+    left: -36px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--cable);
+    content: "";
+  }
+
+  .bay-fallback .route-target::before {
+    left: -29.5px;
+    width: 3px;
+  }
+
+  .command-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+    padding: 8px 0;
+  }
+
+  .command-list li code {
+    grid-row: 2;
+    color: var(--muted);
+  }
+
+  .command-list .copy-button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    min-height: 44px;
+  }
+
+  .preset-form {
+    flex-wrap: wrap;
+  }
+
+  .preset-form .search-field {
+    flex-basis: 100%;
+  }
+
+  .preset-form button {
+    min-height: 44px;
+  }
+
+  .preset-list button {
+    min-height: 44px;
+  }
+
+  .guide-actions {
+    width: 100%;
+  }
+
+  .guide-actions button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .setup-guide {
+    padding: 20px 16px;
+  }
+}

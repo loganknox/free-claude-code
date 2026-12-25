@@ -28,6 +28,12 @@ def local_admin_url(settings: Settings) -> str:
     return f"{local_proxy_root_url(settings)}/admin"
 
 
+def local_admin_overview_url(settings: Settings) -> str:
+    """Return the Admin view FCC opens for the user."""
+
+    return f"{local_admin_url(settings)}/overview"
+
+
 def same_proxy_url(value: object, expected: str) -> bool:
     """Compare client endpoints, allowing equivalent loopback names and trailing slashes."""
     if not isinstance(value, str):

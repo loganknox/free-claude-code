@@ -2303,3 +2303,24 @@ def test_code_composer_fits_viewport_and_preserves_focus(
         + visible_bounds(page.locator("#codeComposer"))["height"]
         <= height
     )
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+def test_empty_library_text_is_inset_and_lines_up_with_other_views(
+    page: Page, admin_base_url: str, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    assert_page_loaded(page.goto(f"{admin_base_url}/admin/overview"))
+    board = visible_bounds(page.locator("#patchBay"))
+    assert_page_loaded(page.goto(f"{admin_base_url}/admin/code"))
+    empty = page.locator(".session-empty")
+    expect(empty).to_have_text("Start your first code session.")
+    panel = visible_bounds(page.locator(".session-list"))
+    assert (panel["x"], panel["width"]) == (board["x"], board["width"])
+    inset: float = empty.evaluate("""(node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getBoundingClientRect().left - node.parentElement.getBoundingClientRect().left;
+    }""")
+    assert inset == 18
+    expect(empty).to_have_css("border-top-width", "0px")

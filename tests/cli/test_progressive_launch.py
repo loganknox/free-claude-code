@@ -398,7 +398,7 @@ def _run_browser_shutdown_probe(
     patcher.setattr(paths, "config_dir_path", lambda: Path(directory))
 
     def browser(url: str) -> bool:
-        assert url == "http://127.0.0.1:0/admin"
+        assert url == "http://127.0.0.1:0/admin/overview"
         print("probe: browser entered", flush=True)
         entered.set()
         if outcome in {"automatic", "tray", "quit", "timeout"}:
@@ -488,8 +488,8 @@ def _run_browser_shutdown_probe(
             )
 
             def reuse_browser(url: str) -> bool:
-                assert url == f"http://127.0.0.1:{settings.port}/admin"
-                return browser("http://127.0.0.1:0/admin")
+                assert url == f"http://127.0.0.1:{settings.port}/admin/overview"
+                return browser("http://127.0.0.1:0/admin/overview")
 
             patcher.setattr(commands.webbrowser, "open", reuse_browser)
             patcher.setattr(

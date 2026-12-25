@@ -7,9 +7,21 @@
 
 A small server runs on your computer. Claude Code, Codex and ten other coding tools talk to it, and it passes each request to the provider you picked.
 
-<img src="assets/admin-page.png" alt="The local admin page with a card for each model provider" width="100%">
+<picture><source media="(prefers-color-scheme: dark)" srcset="branding/overview-dark.webp"><img src="branding/overview-light.webp" alt="The Overview page: colored cables connect Default, Fable, Opus, Sonnet and Haiku to the provider and model that answers each one" width="100%"></picture>
 
-You add your keys and pick models in this page. It only opens from your own computer.
+Every cable is a real route. Drag a plug to another model, or use the keyboard, then apply. The page only opens from your own computer.
+
+<br>
+
+## What the panel does
+
+- **Overview** shows which provider and model each route reaches, with its fallbacks and the command that starts each agent.
+- **Routing presets** keep a set of routes under a name. You can export and import them, and they never contain keys.
+- **Check all configured** tests your providers together and shows how long each one took.
+- **Model catalogue** searches everything your providers offer and assigns a model to a route.
+- <kbd>Ctrl</kbd> <kbd>K</kbd> finds any page, provider, preset or model.
+
+It has a light and a dark theme and works on a phone screen. The design notes are in [DESIGN.md](DESIGN.md).
 
 <br>
 
@@ -29,19 +41,20 @@ NVIDIA NIM, OpenRouter, Groq, ClinePass, OpenAI / ChatGPT, OpenAI API, Anthropic
 
 ## Install
 
-macOS and Linux:
+You need [uv](https://docs.astral.sh/uv/) 0.13.7 or later. It brings the right Python version.
 
 ```sh
-curl -fsSL "https://raw.githubusercontent.com/Alishahryar1/free-claude-code/main/scripts/install.sh" | sh
+uv tool install git+https://github.com/loganknox/free-claude-code
+fcc-server
 ```
 
-Windows PowerShell:
+The panel opens at `http://127.0.0.1:8082/admin/overview`. Add a provider, choose a default model, then start your agent in your project folder:
 
-```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/Alishahryar1/free-claude-code/main/scripts/install.ps1")))
+```sh
+fcc-claude
 ```
 
-Start `fcc-server`, add a provider in the admin page, then run `fcc-claude`.
+Claude Code, or the agent you prefer, must already be installed. `fcc-codex` starts Codex, and Overview lists the rest.
 
 <br>
 
@@ -50,7 +63,7 @@ Start `fcc-server`, add a provider in the admin page, then run `fcc-claude`.
 - "Free" depends on the provider. You need a key with a free tier, a paid account or a model on your own machine.
 - Check your provider's terms, above all before you connect a ChatGPT or Copilot subscription.
 - The optional Telegram and Discord control runs Claude Code without permission prompts. Anyone who controls that chat can run commands on your computer.
-- The installer downloads and runs scripts from several other projects.
+- `fcc-update` installs the original version. To update this edition, run the install command again with `--force`.
 
 This project is not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.
 
@@ -58,9 +71,9 @@ This project is not affiliated with or endorsed by Anthropic. Claude and Claude 
 
 ## Licence and credits
 
-[AGPL-3.0-only](LICENSE), copyright 2026 Ali Khokhar.
+[AGPL-3.0-only](LICENSE), copyright 2026 Ali Khokhar. The bundled fonts use the [SIL Open Font License](src/free_claude_code/api/admin_static/fonts).
 
-Logan Knox edition, 25 December 2026: new covers, graphics and README, without the original automation files. Based on [Alishahryar1/free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar, who wrote the software.
+Logan Knox edition, 25 December 2026: a redesigned admin interface with new functions, plus new covers, graphics and README, without the original automation files. Based on [Alishahryar1/free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar, who wrote the software.
 
 <br>
 

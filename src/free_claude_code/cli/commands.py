@@ -21,7 +21,11 @@ from free_claude_code.config.loader import (
     get_settings,
 )
 from free_claude_code.config.paths import managed_env_path, server_owner_lock_path
-from free_claude_code.config.server_urls import local_admin_url, local_proxy_root_url
+from free_claude_code.config.server_urls import (
+    local_admin_overview_url,
+    local_admin_url,
+    local_proxy_root_url,
+)
 from free_claude_code.config.settings import Settings
 from free_claude_code.core.interprocess_lock import InterprocessFileLock
 from free_claude_code.core.json_types import load_json_value
@@ -40,7 +44,7 @@ def _start_admin_browser(
 ) -> threading.Event:
     """Hand off an optional browser action without keeping FCC alive."""
     completed = threading.Event()
-    url = local_admin_url(settings)
+    url = local_admin_overview_url(settings)
     browser_logger = logger.bind(instance_id=instance_id)
 
     def open_browser() -> None:
